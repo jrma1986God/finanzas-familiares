@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanzas Familiares Premium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-100 to-green-50 min-h-screen text-slate-800">
+
+  <header class="bg-white shadow-md border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <h1 class="text-4xl font-bold text-green-700">💰 Finanzas Familiares Premium</h1>
+        <p class="text-slate-500">Organiza, controla y mejora la economía de tu hogar.</p>
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="exportData()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-2xl shadow-lg">
+          Exportar Datos
+        </button>
+
+        <button onclick="resetData()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-2xl shadow-lg">
+          Reiniciar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-6">
+
+    <!-- RESUMEN -->
+    <section class="grid lg:grid-cols-4 md:grid-cols-2 gap-6 mb-8">
+
+      <div class="bg-white rounded-3xl p-6 shadow-lg border-l-8 border-green-500">
+        <p class="text-slate-500">Ingresos Totales</p>
+        <h2 id="incomeTotal" class="text-4xl font-bold text-green-600 mt-2">$0</h2>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 shadow-lg border-l-8 border-red-500">
+        <p class="text-slate-500">Gastos Totales</p>
+        <h2 id="expenseTotal" class="text-4xl font-bold text-red-600 mt-2">$0</h2>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 shadow-lg border-l-8 border-blue-500">
+        <p class="text-slate-500">Ahorros</p>
+        <h2 id="savingTotal" class="text-4xl font-bold text-blue-600 mt-2">$0</h2>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 shadow-lg border-l-8 border-yellow-500">
+        <p class="text-slate-500">Balance General</p>
+        <h2 id="balanceTotal" class="text-4xl font-bold text-yellow-600 mt-2">$0</h2>
+      </div>
+
+    </section>
+
+    <!-- FAMILIA -->
+    <section class="bg-white rounded-3xl shadow-lg p-6 mb-8">
+      <h2 class="text-2xl font-bold mb-5 text-green-700">👨‍👩‍👧‍👦 Miembros de la Familia</h2>
+
+      <div class="grid md:grid-cols-4 gap-4">
+        <input type="text" placeholder="Nombre del Padre" class="border rounded-2xl p-3">
+        <input type="text" placeholder="Nombre de la Madre" class="border rounded-2xl p-3">
+        <input type="text" placeholder="Hijo/a 1" class="border rounded-2xl p-3">
+        <input type="text" placeholder="Hijo/a 2" class="border rounded-2xl p-3">
+      </div>
+    </section>
+
+    <!-- INGRESOS Y GASTOS -->
+    <section class="grid lg:grid-cols-2 gap-8 mb-8">
+
+      <div class="bg-white rounded-3xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-green-700 mb-5">➕ Registrar Ingreso</h2>
+
+        <div class="space-y-4">
+          <input id="incomeName" type="text" placeholder="Descripción" class="w-full border rounded-2xl p-3">
+          <input id="incomeAmount" type="number" placeholder="Monto" class="w-full border rounded-2xl p-3">
+
+          <button onclick="addIncome()" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-2xl text-lg font-semibold shadow-lg">
+            Guardar Ingreso
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-red-700 mb-5">➖ Registrar Gasto</h2>
+
+        <div class="space-y-4">
+          <input id="expenseName" type="text" placeholder="Descripción" class="w-full border rounded-2xl p-3">
+          <input id="expenseAmount" type="number" placeholder="Monto" class="w-full border rounded-2xl p-3">
+
+          <button onclick="addExpense()" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-2xl text-lg font-semibold shadow-lg">
+            Guardar Gasto
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- AHORRO -->
+    <section class="bg-white rounded-3xl shadow-lg p-6 mb-8">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+        <h2 class="text-2xl font-bold text-blue-700">🎯 Meta de Ahorro</h2>
+
+        <div class="flex gap-3 w-full md:w-auto">
+          <input id="savingGoal" type="number" placeholder="Meta de ahorro" class="border rounded-2xl p-3 w-full">
+
+          <button onclick="updateGoal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 rounded-2xl shadow-lg">
+            Actualizar
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full bg-slate-200 rounded-full h-8 overflow-hidden">
+        <div id="progressBar" class="bg-green-500 h-8 text-center text-white leading-8 font-bold" style="width:0%">
+          0%
+        </div>
+      </div>
+    </section>
+
+    <!-- PRESUPUESTO -->
+    <section class="grid lg:grid-cols-3 gap-8 mb-8">
+
+      <div class="bg-white rounded-3xl shadow-lg p-6">
+        <h2 class="text-xl font-bold text-slate-700 mb-4">📅 Presupuesto Semanal</h2>
+        <input type="number" placeholder="Monto semanal" class="w-full border rounded-2xl p-3 mb-3">
+        <textarea placeholder="Notas" class="w-full border rounded-2xl p-3 h-24"></textarea>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-lg p-6">
+        <h2 class="text-xl font-bold text-slate-700 mb-4">🗓️ Presupuesto Mensual</h2>
+        <input type="number" placeholder="Monto mensual" class="w-full border rounded-2xl p-3 mb-3">
+        <textarea placeholder="Objetivos" class="w-full border rounded-2xl p-3 h-24"></textarea>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-lg p-6">
+        <h2 class="text-xl font-bold text-slate-700 mb-4">🚨 Fondo de Emergencia</h2>
+        <input type="number" placeholder="Fondo disponible" class="w-full border rounded-2xl p-3 mb-3">
+        <textarea placeholder="Notas importantes" class="w-full border rounded-2xl p-3 h-24"></textarea>
+      </div>
+
+    </section>
+
+    <!-- GRAFICOS -->
+    <section class="grid lg:grid-cols-2 gap-8 mb-8">
+
+      <div class="bg-white rounded-3xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-slate-700 mb-5">📊 Comparación Financiera</h2>
+        <canvas id="financeChart"></canvas>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-slate-700 mb-5">💡 Estado Financiero</h2>
+
+        <div id="financialStatus" class="rounded-3xl p-6 text-white text-2xl font-bold bg-yellow-500">
+          Esperando datos...
+        </div>
+
+        <div class="mt-6 space-y-3 text-slate-600">
+          <p>🟢 Excelente: Gastas menos de lo que ganas.</p>
+          <p>🟡 Cuidado: Tus gastos son altos.</p>
+          <p>🔴 Riesgo: Tus gastos superan tus ingresos.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TABLAS -->
+    <section class="grid lg:grid-cols-2 gap-8 mb-8">
+
+      <div class="bg-white rounded-3xl shadow-lg p-6 overflow-auto">
+        <h2 class="text-2xl font-bold text-green-700 mb-4">📈 Historial de Ingresos</h2>
+
+        <table class="w-full">
+          <thead>
+            <tr class="border-b text-left">
+              <th class="py-3">Descripción</th>
+              <th class="py-3">Monto</th>
+            </tr>
+          </thead>
+
+          <tbody id="incomeList"></tbody>
+        </table>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-lg p-6 overflow-auto">
+        <h2 class="text-2xl font-bold text-red-700 mb-4">📉 Historial de Gastos</h2>
+
+        <table class="w-full">
+          <thead>
+            <tr class="border-b text-left">
+              <th class="py-3">Descripción</th>
+              <th class="py-3">Monto</th>
+            </tr>
+          </thead>
+
+          <tbody id="expenseList"></tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- CONSEJOS -->
+    <section class="bg-white rounded-3xl shadow-lg p-6 mb-10">
+      <h2 class="text-2xl font-bold text-green-700 mb-5">📚 Consejos Financieros</h2>
+
+      <div class="grid md:grid-cols-2 gap-6 text-slate-600">
+        <div class="bg-green-50 rounded-2xl p-5">
+          ✅ Guarda al menos el 10% de tus ingresos mensuales.
+        </div>
+
+        <div class="bg-blue-50 rounded-2xl p-5">
+          📉 Reduce gastos innecesarios y controla compras impulsivas.
+        </div>
+
+        <div class="bg-yellow-50 rounded-2xl p-5">
+          🧾 Lleva un registro diario de gastos pequeños.
+        </div>
+
+        <div class="bg-red-50 rounded-2xl p-5">
+          🚨 Mantén un fondo de emergencia para imprevistos.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+
+    let income = 0;
+    let expenses = 0;
+    let savingGoal = 0;
+
+    const ctx = document.getElementById('financeChart');
+
+    const chart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Ingresos', 'Gastos', 'Ahorros'],
+        datasets: [{
+          data: [0, 0, 0],
+          backgroundColor: [
+            '#16a34a',
+            '#dc2626',
+            '#2563eb'
+          ]
+        }]
+      }
+    });
+
+    function formatMoney(value) {
+      return '$' + value.toFixed(2);
+    }
+
+    function updateDashboard() {
+
+      const savings = income - expenses;
+
+      document.getElementById('incomeTotal').innerText = formatMoney(income);
+      document.getElementById('expenseTotal').innerText = formatMoney(expenses);
+      document.getElementById('savingTotal').innerText = formatMoney(savings);
+      document.getElementById('balanceTotal').innerText = formatMoney(savings);
+
+      chart.data.datasets[0].data = [income, expenses, savings];
+      chart.update();
+
+      updateFinancialStatus(savings);
+      updateProgress();
+
+      localStorage.setItem('income', income);
+      localStorage.setItem('expenses', expenses);
+    }
+
+    function addIncome() {
+
+      const name = document.getElementById('incomeName').value;
+      const amount = parseFloat(document.getElementById('incomeAmount').value);
+
+      if (!name || !amount) return;
+
+      income += amount;
+
+      document.getElementById('incomeList').innerHTML += `
+        <tr class="border-b">
+          <td class="py-3">${name}</td>
+          <td class="py-3 text-green-600 font-bold">${formatMoney(amount)}</td>
+        </tr>
+      `;
+
+      document.getElementById('incomeName').value = '';
+      document.getElementById('incomeAmount').value = '';
+
+      updateDashboard();
+    }
+
+    function addExpense() {
+
+      const name = document.getElementById('expenseName').value;
+      const amount = parseFloat(document.getElementById('expenseAmount').value);
+
+      if (!name || !amount) return;
+
+      expenses += amount;
+
+      document.getElementById('expenseList').innerHTML += `
+        <tr class="border-b">
+          <td class="py-3">${name}</td>
+          <td class="py-3 text-red-600 font-bold">${formatMoney(amount)}</td>
+        </tr>
+      `;
+
+      document.getElementById('expenseName').value = '';
+      document.getElementById('expenseAmount').value = '';
+
+      updateDashboard();
+    }
+
+    function updateGoal() {
+      savingGoal = parseFloat(document.getElementById('savingGoal').value);
+      updateProgress();
+    }
+
+    function updateProgress() {
+
+      const currentSavings = income - expenses;
+
+      if (savingGoal <= 0) return;
+
+      const percentage = Math.min((currentSavings / savingGoal) * 100, 100);
+
+      const bar = document.getElementById('progressBar');
+
+      bar.style.width = percentage + '%';
+      bar.innerText = Math.round(percentage) + '%';
+    }
+
+    function updateFinancialStatus(savings) {
+
+      const box = document.getElementById('financialStatus');
+
+      if (savings > income * 0.4) {
+        box.className = 'rounded-3xl p-6 text-white text-2xl font-bold bg-green-500';
+        box.innerText = '🟢 Excelente estabilidad financiera';
+      }
+      else if (savings > 0) {
+        box.className = 'rounded-3xl p-6 text-white text-2xl font-bold bg-yellow-500';
+        box.innerText = '🟡 Tus gastos están aumentando';
+      }
+      else {
+        box.className = 'rounded-3xl p-6 text-white text-2xl font-bold bg-red-500';
+        box.innerText = '🔴 Riesgo financiero';
+      }
+    }
+
+    function exportData() {
+
+      const data = {
+        ingresos: income,
+        gastos: expenses,
+        ahorros: income - expenses,
+        fecha: new Date().toLocaleDateString()
+      };
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json'
+      });
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'finanzas-familiares.json';
+      a.click();
+    }
+
+    function resetData() {
+
+      if (!confirm('¿Deseas reiniciar todos los datos?')) return;
+
+      localStorage.clear();
+      location.reload();
+    }
+
+    window.onload = () => {
+
+      income = parseFloat(localStorage.getItem('income')) || 0;
+      expenses = parseFloat(localStorage.getItem('expenses')) || 0;
+
+      updateDashboard();
+    }
+
+  </script>
+
+</body>
+</html>
